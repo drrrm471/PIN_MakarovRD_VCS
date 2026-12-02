@@ -22,6 +22,9 @@
 
 ### 📁 Лабораторная работа №2 (lab0202). Ветвление, слияние и разрешение конфликтов в Git
 - Задание: [0202_lab.md](other/tasks/0202_lab.md)
+- Отчет: [README.md](lab0202/README.md)
+- Файлы проекта: [hello-git/](lab0202/hello-git/)
+- GitLab: [gitlab.com/drrrm0471/hello-git](https://gitlab.com/drrrm0471/hello-git)
 
 ### 📁 Лабораторная работа №3 (lab0302). Работа с удалёнными репозиториями. Совместная разработка в GitLab
 - Задание: [0302_lab.md](other/tasks/0302_lab.md)

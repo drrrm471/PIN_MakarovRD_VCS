@@ -1,0 +1,27 @@
+* 8564cc7 feat: add third feature
+* 0b821cf fix: add corrected feature
+* ed80364 Revert "feat: add second feature"
+* e1a9a79 feat: add second feature
+* e7ebac3 feat: add first feature
+*   b10f1fe Merge branch 'release/v1.0' into 'main'
+|\  
+| * 53fca24 chore(release): bump version to 1.0.0
+* |   90b70fd Merge branch 'feature/database' into 'main'
+|\ \  
+| |/  
+|/|   
+| * f5e3624 feat(db): add database configuration
+|/  
+* b009a11 fix(db): change default database to MySQL
+*   3323b3c merge: resolve conflict between payment and notifications
+|\  
+| * de322e5 feat(notifications): add 2FA and notification system
+* |   e260c70 Merge branch 'feature/payment'
+|\ \  
+| |/  
+|/|   
+| * 7efa7a9 feat(payment): add payment and history features
+|/  
+* 500e618 feat: add features.txt with core features
+* 68a4024 chore: add .gitignore
+* 0eb5c91 feat: add README.md with project description
