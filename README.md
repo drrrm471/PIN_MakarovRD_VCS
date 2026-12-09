@@ -28,6 +28,8 @@
 
 ### 📁 Лабораторная работа №3 (lab0302). Работа с удалёнными репозиториями. Совместная разработка в GitLab
 - Задание: [0302_lab.md](other/tasks/0302_lab.md)
+- Отчёт и материалы: [Лабораторная работа №3](lab0302/README.md)
+- GitLab: [исходный проект](https://gitlab.com/drrrm0471/collab-project) · [форк](https://gitlab.com/drrrm0471/collab-project-fork)
 
 ### 📁 Лабораторная работа №4 (lab0402). Управление историей коммитов: rebase, reset, revert и интерактивный rebase
 - Задание: [0402_lab.md](other/tasks/0402_lab.md)

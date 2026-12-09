@@ -1,0 +1,15 @@
+*   10a5acc Merge branch 'feature/calculator' into 'main'
+|\  
+| * fe0cd3d docs: describe calculator function
+| * 504f22b feat: add calculator
+|/  
+| * b5b9a77 test: verify main protection
+| * b4cedf7 test: verify main protection
+|/  
+*   93775da Merge branch 'feature/add_contributor' into 'main'
+|\  
+| * 7128a4b docs: describe fork workflow
+| * e412229 docs: add contributor profile
+|/  
+* 180b478 add CONTRIBUTORS.md table
+* 406d323 Initial commit
