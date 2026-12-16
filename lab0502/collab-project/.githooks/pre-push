@@ -1,0 +1,12 @@
+#!/bin/bash
+
+echo "🚀 Запуск pre-push проверок..."
+
+# Проверка наличия GitLab CI/CD конфигурации
+if [ ! -f ".gitlab-ci.yml" ]; then
+    echo "⚠️  Предупреждение: файл .gitlab-ci.yml отсутствует."
+    echo "Рекомендуется добавить CI/CD для автоматизации."
+fi
+
+echo "✅ Pre-push проверки пройдены."
+exit 0

@@ -1,0 +1,87 @@
+#!/bin/bash
+
+echo "🔍 Проверка синтаксиса Python-файлов..."
+
+# Находим все .py файлы в staged-области
+STAGED_PYTHON_FILES=$(git diff --cached --name-only --diff-filter=ACM | grep '\.py$')
+
+if [ -z "$STAGED_PYTHON_FILES" ]; then
+    echo "✅ Python-файлы не найдены. Пропускаем проверку."
+else
+
+# Проверяем синтаксис каждого файла
+ERRORS=0
+for FILE in $STAGED_PYTHON_FILES; do
+    if [ ! -f "$FILE" ]; then
+        continue
+    fi
+    echo "Проверка: $FILE"
+    python3 -m py_compile "$FILE" 2>/dev/null
+    if [ $? -ne 0 ]; then
+        echo "❌ Синтаксическая ошибка в $FILE"
+        python3 -m py_compile "$FILE"
+        ERRORS=1
+    fi
+done
+
+if [ $ERRORS -eq 1 ]; then
+    echo "❌ Коммит отклонён: исправьте синтаксические ошибки."
+    exit 1
+fi
+
+echo "✅ Все Python-файлы прошли проверку синтаксиса."
+fi
+# Проверка на наличие потенциальных секретов
+echo "🔍 Проверка на наличие секретов..."
+
+STAGED_FILES=$(git diff --cached --name-only --diff-filter=ACM)
+
+SECRET_PATTERNS=(
+    "password\s*=\s*['\"][^'\"]+['\"]"
+    "secret\s*=\s*['\"][^'\"]+['\"]"
+    "token\s*=\s*['\"][^'\"]+['\"]"
+    "api_key\s*=\s*['\"][^'\"]+['\"]"
+    "PASSWORD\s*=\s*['\"][^'\"]+['\"]"
+    "API_KEY\s*=\s*['\"][^'\"]+['\"]"
+)
+
+FOUND_SECRET=0
+for FILE in $STAGED_FILES; do
+    if [ ! -f "$FILE" ]; then
+        continue
+    fi
+    for PATTERN in "${SECRET_PATTERNS[@]}"; do
+        if grep -E "$PATTERN" "$FILE" > /dev/null 2>&1; then
+            echo "⚠️  Обнаружен потенциальный секрет в файле: $FILE"
+
+            FOUND_SECRET=1
+        fi
+    done
+done
+
+if [ $FOUND_SECRET -eq 1 ]; then
+    echo "❌ Коммит отклонён: удалите секреты из кода."
+    echo "💡 Используйте переменные окружения для хранения секретов."
+    exit 1
+fi
+
+echo "✅ Проверка секретов пройдена."
+
+# Проверяем заголовки и пустые строки в версии Markdown из индекса.
+while IFS= read -r -d '' file; do
+    echo "Проверка Markdown: $file"
+    git show ":$file" | awk '
+        /^\x60\x60\x60/ { code=!code; next }
+        !code {
+            heading = /^#{1,6} [^ ]/
+            if (/^#/ && !heading) {
+                print NR ": неверный заголовок"; bad=1
+            }
+            if ((heading && prev) || (last && NF)) {
+                print NR ": нужна пустая строка рядом с заголовком"; bad=1
+            }
+            last=heading; prev=NF
+        }
+        END { exit bad }
+    ' || exit 1
+done < <(git diff --cached --name-only -z --diff-filter=ACMR -- '*.md')

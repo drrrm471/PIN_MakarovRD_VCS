@@ -1,0 +1,118 @@
+# Определение стадий пайплайна
+stages:
+  - lint
+  - test
+  - security
+  - build
+  - deploy
+  - tag
+
+# Переменные окружения
+variables:
+  PYTHON_VERSION: "3.10"
+  APP_VERSION: "1.0.0"
+
+# Базовые настройки для всех задач
+default:
+  image: python:3.10-slim
+  before_script:
+    - apt-get update -qq && apt-get install -y -qq git
+    - python --version
+    - pip install -r requirements.txt 2>/dev/null || echo "No requirements.txt found"
+
+# --- Job: Проверка синтаксиса ---
+lint:
+  stage: lint
+  script:
+    - echo "🔍 Проверка синтаксиса Python-файлов..."
+    - find . -name "*.py" -type f -exec python3 -m py_compile {} +
+    - echo "✅ Синтаксис корректен."
+  only:
+    - merge_requests
+    - main
+    - develop
+
+# --- Job: Запуск тестов ---
+test:
+  stage: test
+  script:
+    - echo "🧪 Запуск тестов..."
+    - |
+      if [ -f "test.py" ]; then
+        python3 test.py
+        echo "✅ Тесты пройдены."
+      else
+        echo "⚠️ Тесты не найдены."
+      fi
+  only:
+    - merge_requests
+    - main
+
+# --- Job: Сборка приложения (для main) ---
+build:
+  stage: build
+  script:
+    - echo "📦 Сборка приложения..."
+    - mkdir -p dist
+    - 'echo "App version: $APP_VERSION" > dist/version.txt'
+    - 'echo "Build date: $(date)" >> dist/version.txt'
+  artifacts:
+    paths:
+      - dist/
+    expire_in: 30 days
+  only:
+    - main
+
+# --- Job: Отчёт о покрытии ---
+coverage:
+  stage: test
+  script:
+    - echo "📊 Проверка покрытия кода..."
+    - pip install coverage 2>/dev/null || true
+    - coverage run -m unittest discover 2>/dev/null || echo "No unit tests"
+    - coverage report 2>/dev/null || echo "Coverage report not available"
+  coverage: '/TOTAL\s+\d+\s+\d+\s+(\d+\.\d+%)/'
+  only:
+    - merge_requests
+
+markdown:
+  stage: lint
+  image: node:22-alpine
+  before_script: []
+  script:
+    - npx --yes markdownlint-cli@0.44.0 "**/*.md" --disable MD013
+  only:
+    - merge_requests
+    - main
+
+security:
+  stage: security
+  script:
+    - pip install safety==3.6.2
+    - safety check -r requirements.txt
+  only:
+    - merge_requests
+    - main
+
+deploy:
+  stage: deploy
+  dependencies: [build]
+  environment: lab
+  script:
+    - test -s dist/version.txt
+    - mkdir -p release
+    - cp calc.py dist/version.txt release/
+  artifacts:
+    paths: [release/]
+  only:
+    - main
+
+tag_release:
+  stage: tag
+  dependencies: [deploy]
+  script:
+    - test -s release/version.txt
+    - git tag -f "v${APP_VERSION}" "$CI_COMMIT_SHA"
+    - git push origin "refs/tags/v${APP_VERSION}"
+  only:
+    - main

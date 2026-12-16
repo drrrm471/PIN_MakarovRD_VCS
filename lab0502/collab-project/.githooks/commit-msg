@@ -1,0 +1,26 @@
+#!/bin/bash
+
+# Путь к файлу с сообщением коммита
+COMMIT_MSG_FILE=$1
+COMMIT_MSG=$(cat "$COMMIT_MSG_FILE")
+
+echo "🔍 Проверка формата сообщения коммита..."
+
+# Шаблон для Conventional Commits
+# <type>(<scope>): <subject>
+# feat, fix, docs, style, refactor, perf, test, chore, ci, build
+PATTERN="^(feat|fix|docs|style|refactor|perf|test|chore|ci|build)(\([a-z0-9\-]+\))?: .{1,100}$"
+
+if ! echo "$COMMIT_MSG" | head -n1 | grep -E "$PATTERN" > /dev/null; then
+    echo "❌ Сообщение коммита не соответствует формату Conventional Commits."
+    echo ""
+    echo "Допустимые типы: feat, fix, docs, style, refactor, perf, test, chore, ci, build"
+    echo "Пример: feat(auth): add login functionality"
+    echo "Пример: fix: resolve null pointer exception"
+    echo ""
+    echo "Ваше сообщение: $COMMIT_MSG"
+    exit 1
+fi
+
+echo "✅ Формат сообщения корректен."
+exit 0
