@@ -1,0 +1,34 @@
+stages:
+  - test
+  - deploy
+
+test:
+  stage: test
+  image: python:3.11-slim
+  script:
+    - echo "Running tests..."
+    - python -c "from calc import Calculator; c=Calculator(); assert c.add(1,2)==3"
+    - echo "Tests passed!"
+  only:
+    - merge_requests
+
+deploy_staging:
+  stage: deploy
+  script:
+    - echo "Deploying to Staging..."
+  environment:
+    name: staging
+    url: https://staging.example.com
+  only:
+    - staging
+
+deploy_production:
+  stage: deploy
+  script:
+    - echo "Deploying to Production..."
+  environment:
+    name: production
+    url: https://production.example.com
+  when: manual
+  only:
+    - production

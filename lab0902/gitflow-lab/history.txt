@@ -1,0 +1,20 @@
+* 2fe64ad (origin/feature/lower-name, feature/lower-name) feat: add lower-name function
+| * eab4faf (origin/feature/upper-name, feature/upper-name) feat: add upper-name function
+|/
+| * 094cfc6 (origin/feature/trim-name, feature/trim-name) feat: add trim-name function
+|/
+| *   cbefef6 (tag: v1.0.1, origin/main, origin/HEAD, main) Merge branch 'hotfix/critical-bug' into 'main'
+| |\
+| |/
+|/|
+* | 21c1443 (HEAD -> develop, origin/hotfix/critical-bug, origin/develop, hotfix/critical-bug) fix: resolve critical authentication bug
+|/
+*   0d628cd (tag: v1.0.0) Merge branch 'release/v1.0.0' into 'main'
+|\
+| * 6d58a5b (origin/release/v1.0.0, release/v1.0.0) chore(release): bump version to 1.0.0
+| * 53def23 Merge branch 'feature/user-authentication' into 'develop'
+|/|
+| * 8e75aae (origin/feature/user-authentication, feature/user-authentication) feat: add user authentication module
+|/
+* 5e9af94 docs: initial commit
+* a17ac6e Initial commit

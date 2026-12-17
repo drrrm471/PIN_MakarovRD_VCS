@@ -1,0 +1,15 @@
+* 178d132 (HEAD -> main, origin/main, origin/HEAD) docs: explain branching strategy choices
+*   e592cbb Merge branch 'feature/power-flag' into 'main'
+|\
+| * 67f3923 (origin/feature/power-flag, feature/power-flag) feat: add power behind a feature flag
+|/
+* 9b82ae1 (origin/staging, origin/production) ci: deploy manually from production branch
+* 9bda2d0 ci: deploy automatically from staging branch
+* 1b85ea0 docs: add strategies comparison
+* 86d6dcf ci: configure staging and production environments
+*   845cb71 Merge branch 'feature/add-calculator' into 'main'
+|\
+| * f32f142 (origin/feature/add-calculator, feature/add-calculator) feat: add calculator module
+|/
+* f9cce0a docs: initial commit
+* ae3cfdf Initial commit
