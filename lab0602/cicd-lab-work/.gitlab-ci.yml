@@ -1,0 +1,158 @@
+workflow:
+  rules:
+    - if: $CI_COMMIT_TAG
+      when: never
+    - when: always
+
+# Определение стадий пайплайна
+stages:
+  - lint
+  - build
+  - test
+  - deploy
+
+# Переменные окружения
+variables:
+  PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
+
+# Кэширование для ускорения сборки
+cache:
+  paths:
+    - .cache/pip
+
+# --- Стадия: Сборка ---
+build:
+  stage: build
+  image: python:3.11-slim
+  script:
+    - echo "📦 Установка зависимостей..."
+    - python -m venv venv
+    - venv/bin/python -m pip install --cache-dir=$PIP_CACHE_DIR -r requirements.txt
+    - mkdir -p dist
+    - cp app.py requirements.txt dist/
+    - echo "✅ Зависимости установлены"
+  artifacts:
+    paths:
+      - venv/
+      - dist/
+    expire_in: 1 hour
+  rules:
+    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+# --- Стадия: Тестирование ---
+test:
+  stage: test
+  image: python:3.11-slim
+  dependencies: [build]
+  script:
+    - echo "🧪 Запуск тестов..."
+    - venv/bin/python -m pytest tests/test_app.py -v --junitxml=report.xml
+  artifacts:
+    when: always
+    reports:
+      junit: report.xml
+    paths:
+      - report.xml
+    expire_in: 1 week
+  rules:
+    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+# --- Стадия: Деплой на staging ---
+deploy_staging:
+  stage: deploy
+  image: python:3.11-slim
+  dependencies: [build]
+  variables:
+    DEPLOY_PORT: "5000"
+    TARGET_ENV: staging
+  script:
+    - echo "🚀 Развертывание в ${TARGET_ENV}..."
+    - apt-get update && apt-get install -y --no-install-recommends curl
+    - nohup venv/bin/python -m flask --app dist/app.py run --host 0.0.0.0 --port "$DEPLOY_PORT" > /tmp/flask.log 2>&1 &
+    - sleep 3
+    - curl --fail --silent --show-error --retry 5 --retry-connrefused "http://localhost:$DEPLOY_PORT/health"
+    - echo "✅ Deployment verified"
+  environment:
+    name: staging
+    url: http://localhost:5000
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      when: manual
+      allow_failure: true
+    - when: never
+
+lint:
+  stage: lint
+  image: python:3.11-slim
+  script:
+    - pip install flake8
+    - flake8 app.py --max-line-length=120 --statistics
+  rules:
+    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+security_scan:
+  stage: test
+  image: python:3.11-slim
+  script:
+    - pip install safety
+    - safety check -r requirements.txt
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+  allow_failure: true
+
+integration_test:
+  stage: test
+  image: python:3.11-slim
+  dependencies: [build]
+  script:
+    - cd dist
+    - ../venv/bin/python -m pytest ../tests/test_integration.py -v --junitxml=../integration-report.xml
+  artifacts:
+    when: always
+    reports:
+      junit: integration-report.xml
+  rules:
+    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+coverage_report:
+  stage: test
+  image: python:3.11-slim
+  dependencies: [build]
+  script:
+    - venv/bin/python -m pip install pytest-cov==6.0.0
+    - venv/bin/python -m pytest tests/test_app.py --cov=app --cov-report=term --cov-report=xml:coverage.xml
+  artifacts:
+    when: always
+    paths:
+      - coverage.xml
+    reports:
+      coverage_report:
+        coverage_format: cobertura
+        path: coverage.xml
+  rules:
+    - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+deploy_production:
+  extends: deploy_staging
+  variables:
+    DEPLOY_PORT: "5001"
+    TARGET_ENV: production
+  environment:
+    name: production
+    url: http://localhost:5001
+
+experimental_check:
+  stage: test
+  image: python:3.11-slim
+  dependencies: []
+  script:
+    - echo "Учебная проверка allow_failure"
+    - exit 1
+  allow_failure: true
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
