@@ -53,7 +53,7 @@ lab0702/
 
 Работал в Windows с Git и Docker Desktop. Назначил проекту собственный Docker Runner. Для сборки использовал rootless Docker-in-Docker с TLS. В настройках раннера разрешил привилегированный запуск только для выбранного сервисного образа `docker:28.5.2-dind-rootless`. [Настройка Docker executor](https://docs.gitlab.com/runner/executors/docker/#use-rootless-docker-in-docker-with-restricted-privileged-mode).
 
-![Приватный проект environments-lab](img/01-private-project.jpg)
+![Приватный проект environments-lab](img/01-private-project.png)
 
 *Рисунок 1. Приватный учебный проект в GitLab.*
 
@@ -90,11 +90,11 @@ lab0702/
 
 При деплое версия берётся из `package.json` внутри образа выбранного коммита и передаётся приложению как `APP_VERSION`. Это сохраняет версию вместе с образом при откате.
 
-![Защищённая ветка main и ограничения по роли](img/03-main-protection.jpg)
+![Защищённая ветка main и ограничения по роли](img/03-main-protection.png)
 
 *Рисунок 4. Правило защиты основной ветки.*
 
-![Настройки областей переменных со скрытыми значениями](img/02-scoped-variables.jpg)
+![Настройки областей переменных со скрытыми значениями](img/02-scoped-variables.png)
 
 *Рисунок 5. Области видимости переменных для staging и production.*
 
