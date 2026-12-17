@@ -45,6 +45,7 @@
 
 ### 📁 Лабораторная работа №7 (lab0702). Окружения, Review Apps и управление развертыванием в GitLab
 - Задание: [0702_lab.md](other/tasks/0702_lab.md)
+- [Отчёт, материалы и ответы на контрольные вопросы](lab0702/README.md)
 
 ### 📁 Лабораторная работа №8 (lab0802). Git Submodules, Git LFS и Container Registry в GitLab
 - Задание: [0802_lab.md](other/tasks/0802_lab.md)
