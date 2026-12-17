@@ -1,0 +1,15 @@
+stages:
+  - test
+
+update_submodules:
+  stage: test
+  image: alpine:latest
+  before_script:
+    - apk add --no-cache git
+  script:
+    - >
+      git -c "url.https://gitlab-ci-token:${CI_JOB_TOKEN}@gitlab.com/.insteadOf=git@gitlab.com:"
+      submodule update --init --remote
+    - git submodule status
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH

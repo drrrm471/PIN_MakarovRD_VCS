@@ -1,0 +1,9 @@
+[submodule "libs/shared"]
+	path = libs/shared
+	url = git@gitlab.com:drrrm0471/shared-library.git
+[submodule "libs/assets"]
+	path = libs/assets
+	url = git@gitlab.com:drrrm0471/shared-assets.git
+[submodule "libs/external"]
+	path = libs/external
+	url = https://github.com/octocat/Hello-World.git

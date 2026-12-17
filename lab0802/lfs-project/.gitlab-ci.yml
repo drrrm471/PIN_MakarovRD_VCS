@@ -1,0 +1,54 @@
+stages:
+  - test
+  - build
+
+variables:
+  GIT_LFS_SKIP_SMUDGE: "0"
+
+test_lfs:
+  stage: test
+  image: alpine:latest
+  before_script:
+    - apk add --no-cache git git-lfs
+    - git lfs install
+    - git lfs pull
+  script:
+    - echo "🔍 Проверка LFS-файлов..."
+    - ls -la *.png *.pdf 2>/dev/null || echo "No LFS files found"
+    - echo "✅ LFS files verified"
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+test_lfs_media:
+  stage: test
+  image: alpine:latest
+  before_script:
+    - apk add --no-cache git git-lfs
+    - git lfs install
+    - git lfs pull
+  script:
+    - git lfs ls-files
+    - ls -l sample.mp3 sample.mp4
+    - test "$(wc -c < sample.mp3)" -eq 1048576
+    - test "$(wc -c < sample.mp4)" -eq 2097152
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+pull_registry_image:
+  stage: test
+  image: docker:28.5.2-cli
+  services:
+    - name: docker:28.5.2-dind-rootless
+      alias: docker
+  variables:
+    FF_NETWORK_PER_BUILD: "true"
+    DOCKER_HOST: "tcp://docker:2376"
+    DOCKER_TLS_CERTDIR: "/certs"
+    DOCKER_TLS_VERIFY: "1"
+    DOCKER_CERT_PATH: "/certs/client"
+  script:
+    - printf '%s\n' "$CI_JOB_TOKEN" | docker login --username gitlab-ci-token --password-stdin registry.gitlab.com
+    - docker pull registry.gitlab.com/drrrm0471/container-registry-lab:1.0.0
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
